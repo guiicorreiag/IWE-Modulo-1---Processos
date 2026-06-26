@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IWE — Módulo I: Processos de Soldagem</title>
+<meta name="theme-color" content="#E8611A">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IWE Processos">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --orange: #E8611A; --dark: #1A1A1A; --panel: #242424; --card: #2E2E2E;
+    --border: #3A3A3A; --text: #E8E8E8; --muted: #9A9A9A;
+    --accent: #F4A340; --green: #4CAF80; --red: #E05A5A; --blue: #5A9EE0;
+  }
+  html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--text); }
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* HEADER */
+  #header {
+    background: #111; border-bottom: 2px solid var(--orange);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0; z-index: 50;
+  }
+  #header-icon { width:36px;height:36px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0; }
+  #header-title { color:var(--text);font-weight:800;font-size:16px;line-height:1.2; }
+  #header-sub { color:var(--muted);font-size:11px; }
+  #header-badges { margin-left:auto;display:flex;gap:6px;flex-shrink:0; }
+  .badge { font-size:11px;padding:3px 8px;border-radius:12px;font-weight:700; }
+  .badge-red { background:#3a1a1a;color:var(--red); }
+  .badge-yellow { background:#3a2a0a;color:var(--accent); }
+  .badge-green { background:#1a3a1a;color:var(--green); }
+
+  /* LAYOUT */
+  #layout { display:flex;flex:1;min-height:0;overflow:hidden; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width:230px;background:#111;border-right:1px solid var(--border);
+    overflow-y:auto;padding:8px 0;flex-shrink:0;
+  }
+  .nav-btn {
+    width:100%;text-align:left;background:transparent;border:none;
+    border-left:3px solid transparent;padding:8px 12px;cursor:pointer;
+    display:flex;align-items:flex-start;gap:8px;transition:all 0.15s;
+  }
+  .nav-btn:hover { background: var(--card); }
+  .nav-btn.active { background:var(--panel);border-left-color:var(--orange); }
+  .nav-btn .nav-title { color:var(--muted);font-size:12px;font-weight:400;line-height:1.3; }
+  .nav-btn.active .nav-title { color:var(--text);font-weight:700; }
+  .nav-btn .nav-prio { font-size:10px;margin-top:2px; }
+  .nav-btn .nav-emoji { font-size:14px;flex-shrink:0;margin-top:1px; }
+
+  /* MAIN */
+  #main { flex:1;overflow-y:auto;padding:20px 24px; }
+  #content-area { max-width:860px;margin:0 auto; }
+  #section-header { display:flex;align-items:center;gap:12px;margin-bottom:16px; }
+  #section-emoji { font-size:28px; }
+  #section-title { color:var(--text);font-size:20px;font-weight:800;margin:0; }
+  #section-prio { font-size:12px;font-weight:700; }
+  #section-body { background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px 24px; }
+
+  /* NAV BUTTONS */
+  #nav-btns { display:flex;justify-content:space-between;margin-top:16px; }
+  .btn-prev { background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px; }
+  .btn-next { background:var(--orange);border:none;color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700; }
+  .btn-prev:hover { background:#3a3a3a; }
+  .btn-next:hover { background:#c44f0f; }
+  .spacer { flex:1; }
+
+  /* CONTENT STYLES */
+  .c-h2 { color:var(--orange);font-size:17px;font-weight:700;margin:24px 0 10px; }
+  .c-h3 { color:var(--accent);font-size:15px;font-weight:700;margin:20px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px; }
+  .c-h4 { color:var(--text);font-size:14px;font-weight:700;margin:14px 0 6px; }
+  .c-p { color:var(--text);font-size:13px;line-height:1.7;margin:4px 0; }
+  .c-li { display:flex;gap:8px;margin-bottom:4px;padding-left:8px; }
+  .c-li-bullet { color:var(--orange);margin-top:1px;flex-shrink:0; }
+  .c-li-num { color:var(--orange);font-weight:700;flex-shrink:0;min-width:20px;font-size:13px; }
+  .c-li-text { color:var(--text);font-size:13px;line-height:1.6; }
+  .c-blockquote { background:#1e2d1e;border:1px solid var(--green);border-left:4px solid var(--green);border-radius:6px;padding:8px 12px;margin:8px 0;color:var(--text);font-size:13px;line-height:1.6; }
+  .c-hr { border:none;border-top:1px solid var(--border);margin:16px 0; }
+  .c-gap { height:6px; }
+  strong.hl { color:var(--accent);font-weight:700; }
+  code.hl { background:#333;color:#88d4ab;padding:1px 5px;border-radius:3px;font-size:12px;font-family:monospace; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x:auto;margin-bottom:16px; }
+  table { width:100%;border-collapse:collapse;font-size:13px; }
+  thead th { background:#333;color:var(--accent);padding:6px 10px;border:1px solid var(--border);text-align:left;font-weight:700; }
+  tbody td { padding:5px 10px;border:1px solid var(--border);color:var(--text);vertical-align:top; }
+  tbody tr:nth-child(even) { background:var(--panel); }
+  tbody tr:nth-child(odd) { background:var(--card); }
+
+  /* CHECKLIST */
+  .check-label { display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;cursor:pointer; }
+  .check-label input[type=checkbox] { width:16px;height:16px;accent-color:var(--orange);margin-top:2px;flex-shrink:0;cursor:pointer; }
+  .check-text { color:var(--text);font-size:13px;line-height:1.6; }
+  .check-text.done { color:var(--muted);text-decoration:line-through; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--dark); }
+  ::-webkit-scrollbar-thumb { background:var(--border);border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:#555; }
+
+  @media (max-width: 700px) {
+    #sidebar { width: 180px; }
+    #main { padding: 12px; }
+    #section-body { padding: 14px; }
+  }
+
+
+  /* MOBILE / GITHUB PAGES / PWA OVERRIDES */
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { min-height: 100dvh; }
+  button, input { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  .tbl-wrap { -webkit-overflow-scrolling: touch; }
+
+  @media (max-width: 820px) {
+    body { height: 100dvh; overflow: hidden; }
+    #header {
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px 12px;
+      gap: 10px;
+      align-items: center;
+    }
+    #header-icon { width: 34px; height: 34px; border-radius: 9px; font-size: 18px; }
+    #header-title { font-size: 14px; line-height: 1.15; }
+    #header-sub { font-size: 10px; line-height: 1.25; margin-top: 2px; }
+    #header-badges { display: none; }
+
+    #layout { flex-direction: column; }
+    #sidebar {
+      width: 100%;
+      max-height: 92px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 10px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-btn {
+      width: auto;
+      min-width: 172px;
+      max-width: 220px;
+      border-left: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #171717;
+      scroll-snap-align: start;
+    }
+    .nav-btn.active { border-left-color: transparent; border-bottom-color: var(--orange); background: var(--panel); }
+    .nav-btn .nav-title { font-size: 12px; line-height: 1.25; }
+    .nav-btn .nav-prio { font-size: 9px; }
+    .nav-btn .nav-emoji { font-size: 16px; }
+
+    #main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+    #content-area { max-width: 100%; }
+    #section-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, var(--dark) 78%, rgba(26,26,26,0));
+      padding: 4px 2px 10px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+    #section-emoji { font-size: 24px; line-height: 1.2; }
+    #section-title { font-size: 18px; line-height: 1.2; }
+    #section-prio { display: inline-block; margin-top: 3px; font-size: 11px; }
+    #section-body { padding: 14px 13px; border-radius: 12px; }
+
+    .c-h2 { font-size: 17px; margin: 20px 0 9px; }
+    .c-h3 { font-size: 15px; margin: 18px 0 8px; }
+    .c-h4 { font-size: 14px; }
+    .c-p, .c-li-text, .check-text, .c-blockquote { font-size: 14px; line-height: 1.68; }
+    .c-li { padding-left: 0; gap: 7px; }
+    .c-li-num { font-size: 14px; min-width: 24px; }
+    table { min-width: 620px; font-size: 13px; }
+    thead th, tbody td { padding: 7px 9px; }
+    .check-label { padding: 4px 0; }
+    .check-label input[type=checkbox] { width: 18px; height: 18px; }
+
+    #nav-btns {
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      margin-top: 14px;
+      padding: 10px 0 calc(2px + env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, var(--dark) 72%, rgba(26,26,26,0));
+      gap: 10px;
+    }
+    .btn-prev, .btn-next {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .spacer { min-width: 10px; }
+  }
+
+  @media (max-width: 420px) {
+    #header-title { font-size: 13px; }
+    #header-sub { max-width: 280px; }
+    .nav-btn { min-width: 158px; }
+    #section-title { font-size: 17px; }
+    #section-body { padding: 13px 11px; }
+    .c-p, .c-li-text, .check-text, .c-blockquote { font-size: 13.5px; }
+  }
+
+  @media (display-mode: standalone) {
+    #header { padding-top: calc(12px + env(safe-area-inset-top)); }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-icon">🔥</div>
+  <div>
+    <div id="header-title">IWE — Módulo I: Processos de Soldagem</div>
+    <div id="header-sub">Material de estudos para a prova ISQ/IIW • 15 tópicos • revisão técnica 26/06/2026</div>
+  </div>
+  <div id="header-badges">
+    <span class="badge badge-red">🔴 Alta</span>
+    <span class="badge badge-yellow">🟡 Média</span>
+    <span class="badge badge-green">🟢 Baixa</span>
+  </div>
+</div>
+
+<div id="layout">
+  <div id="sidebar" role="navigation"></div>
+  <div id="main">
+    <div id="content-area">
+      <div id="section-header">
+        <span id="section-emoji"></span>
+        <div>
+          <h1 id="section-title"></h1>
+          <span id="section-prio"></span>
+        </div>
+      </div>
+      <div id="section-body"></div>
+      <div id="nav-btns">
+        <button class="btn-prev" id="btn-prev" onclick="navigate(-1)">← Anterior</button>
+        <div class="spacer"></div>
+        <button class="btn-next" id="btn-next" onclick="navigate(1)">Próximo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sections = [
+  {
+    id:"iso4063", emoji:"🔢", title:"ISO 4063 — Numeração dos Processos", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`## Norma de referência
+
+A norma **ISO 4063:2023** define a nomenclatura e os números de referência para processos de soldagem, brasagem/solda branda e corte térmico. Em documentos brasileiros ela pode aparecer como **ABNT NBR ISO 4063**, conforme a adoção nacional aplicável. É a base da dica: saber o que cada número significa e não confundir número de grupo com subtipo.
+
+### Lógica do sistema numérico
+
+O sistema usa **1 a 3 dígitos**. O primeiro dígito indica o grupo principal; os dígitos seguintes indicam subgrupos e variações. Atenção: em muitos processos, o código genérico é de **2 dígitos** (ex.: **21** = soldagem por ponto por resistência; **43** = friction stir welding), enquanto os códigos de 3 dígitos são subtipos.
+
+| 1º dígito | Grupo principal |
+|---|---|
+| **1** | Soldagem a arco elétrico (Arc Welding) |
+| **2** | Soldagem por resistência (Resistance Welding) |
+| **3** | Soldagem a gás / oxicombustível (Gas Welding) |
+| **4** | Soldagem por pressão / estado sólido (Pressure / Solid-State Welding) |
+| **5** | Soldagem por feixe (Beam Welding: elétrons e laser) |
+| **7** | Outros processos de soldagem (aluminotérmica, eletroescória, eletrogás, indução, pino por arco etc.) |
+| **8** | Corte térmico e goivagem |
+| **9** | Brasagem, solda branda, soldobrasagem e processos afins |
+
+### Tabela completa dos processos do Módulo I
+
+| Número | Sigla | Nome em Português | Nome em Inglês |
+|---|---|---|---|
+| **111** | SMAW / MMA / EER | Soldagem manual com eletrodo revestido | Manual Metal Arc / Shielded Metal Arc Welding |
+| **114** | FCAW-S | Arame tubular autoprotegido | Self-Shielded Tubular-Cored Arc Welding |
+| **121** | SAW | Arco submerso — um arame eletrodo | Submerged Arc Welding with one wire electrode |
+| **122** | SAW-strip | Arco submerso — eletrodo em fita | Submerged Arc Welding with strip electrode |
+| **125** | SAW-CW | Arco submerso — arame tubular | Submerged Arc Welding with tubular cored electrode |
+| **131** | MIG | MIG com arame sólido e gás inerte | Metal Inert Gas Welding with solid wire electrode |
+| **132** | MIG-FC | MIG com arame tubular e gás inerte | MIG Welding with flux-cored electrode |
+| **133** | MIG-MC | MIG com arame tubular metálico e gás inerte | MIG Welding with metal-cored electrode |
+| **135** | MAG | MAG com arame sólido e gás ativo | Metal Active Gas Welding with solid wire electrode |
+| **136** | FCAW-G / MAG-FC | MAG com arame tubular flux-cored e gás ativo | MAG Welding with flux-cored electrode |
+| **138** | MCAW / MAG-MC | MAG com arame tubular metálico e gás ativo | MAG Welding with metal-cored electrode |
+| **141** | TIG / GTAW | TIG com vareta/arame sólido de adição | TIG Welding with solid filler material |
+| **142** | TIG autógeno | TIG sem metal de adição | Autogenous TIG Welding |
+| **143** | TIG-CW | TIG com metal de adição tubular | TIG Welding with tubular cored filler material |
+| **145** | TIG-R | TIG com gás redutor e adição sólida | TIG Welding using reducing gas and solid filler material |
+| **147** | TAG | Arco com tungstênio e gás ativo | Tungsten Active Gas Welding |
+| **15** | PAW | Soldagem a plasma | Plasma Arc Welding |
+| **151** | PAW-MIG | Plasma-MIG | Plasma MIG Welding |
+| **152–155** | PAW | Variantes de plasma (pó, arco transferido, não transferido etc.) | PAW variants |
+| **72** | ESW | Eletroescória | Electroslag Welding |
+| **73** | EGW | Eletrogás | Electrogas Welding |
+| **21** | RSW | Soldagem por ponto por resistência | Resistance Spot Welding |
+| **22** | RSEW | Soldagem por costura por resistência | Resistance Seam Welding |
+| **23** | RPW | Soldagem por projeção | Projection Welding |
+| **24** | FW | Soldagem por faísca | Flash Welding |
+| **25** | UW / RBW | Soldagem de topo por resistência / recalque | Resistance Butt / Upset Welding |
+| **27** | HFRW | Soldagem por resistência em alta frequência | High-Frequency Resistance Welding |
+| **311** | OAW | Soldagem oxiacetilênica | Oxy-Acetylene Welding |
+| **42** | FRW | Soldagem por fricção | Friction Welding |
+| **43** | FSW | Soldagem por fricção e mistura | Friction Stir Welding |
+| **431** | FSSW | Soldagem por ponto por fricção e mistura | Friction Stir Spot Welding |
+| **51 / 511** | EBW | Soldagem por feixe de elétrons | Electron Beam Welding |
+| **52 / 521 / 522** | LBW | Soldagem a laser | Laser Beam Welding |
+
+### Padrão que você DEVE memorizar
+
+- **1xx** → Processos a **arco elétrico**
+- **11x** → Arco com **eletrodo consumível revestido** / tubular autoprotegido
+- **12x** → **Arco submerso** (SAW)
+- **13x** → **MIG/MAG** com arame sólido, tubular flux-cored ou metal-cored
+- **14x** → **GTAW / TIG / TAG** com eletrodo de tungstênio não-consumível
+- **15x** → **Plasma** (PAW)
+- **2x** → **Resistência elétrica** (21 ponto, 22 costura, 23 projeção etc.)
+- **3xx** → **Gás** (oxicombustível)
+- **4x** → **Pressão / estado sólido** (fricção, FSW, ultrassônico, explosão, difusão)
+- **5x** → **Feixe** (51 feixe de elétrons, 52 laser)
+- **7x** → **Outros processos** (71 aluminotérmica, 72 eletroescória, 73 eletrogás etc.)`
+  },
+  {
+    id:"arco", emoji:"⚡", title:"Arco Elétrico — Fundamentos", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`O arco elétrico é a base de todos os processos com índice **1xx**. Entender sua física é fundamental.
+
+### O que é o arco elétrico?
+
+O arco elétrico é uma **descarga elétrica sustentada** através de um gás ionizado (plasma), que converte energia elétrica em energia térmica e luminosa. Temperaturas na coluna de arco chegam a **6.000–20.000 K**.
+
+### Partes do arco elétrico
+
+1. **Região catódica** (Cathode Fall Region) — queda de tensão próxima ao cátodo (polo negativo), emissão de elétrons
+2. **Coluna de arco** (Arc Column / Arc Plasma) — região principal de plasma ionizado, alta temperatura
+3. **Região anódica** (Anode Fall Region) — queda de tensão próxima ao ânodo (polo positivo)
+
+### Criação de partículas carregadas (ionização)
+
+- **Emissão termiônica** (Thermionic Emission): elétrons emitidos pelo cátodo aquecido
+- **Ionização por choque** (Shock Ionization / Impact Ionization): colisões entre partículas criam novos íons e elétrons
+- **Emissão de campo** (Field Emission): campo elétrico intenso arranca elétrons
+
+### Tipos de ignição do arco
+
+| Tipo | Descrição | Processos |
+|---|---|---|
+| **Por contato** (Contact Start) | Toca e afasta o eletrodo da peça | SMAW, GTAW básico |
+| **Alta frequência** (HF / High Frequency) | Centelha HF ioniza o gap sem contato | GTAW (preferencial), PAW |
+| **Tensão em vazio** (OCV — Open Circuit Voltage) | Alta tensão no circuito aberto inicia o arco | SMAW |
+| **Lift Arc** | Toca suavemente e levanta; eletrônica controla | GTAW moderno |
+
+### Corrente Contínua (CC / DC) vs. Corrente Alternada (CA / AC)
+
+| Parâmetro | CC Polaridade Direta (DCEN / DC−) | CC Polaridade Inversa (DCEP / DC+) | CA (AC) |
+|---|---|---|---|
+| Elétrons vão para | Peça (ânodo) | Eletrodo (ânodo) | Alterna |
+| Penetração | **Maior** | Menor | Intermediária |
+| Aquecimento do eletrodo | Menor | **Maior** | — |
+| Uso típico TIG | Aços, inox, Ti | Raro (eletrodo superaquece) | **Alumínio, magnésio** |
+| Limpeza catódica | Não | Sim | Sim (semiciclo +) |
+
+> **Atenção:** No GTAW (TIG), usa-se **DCEN (DC−)** para aços e aços inoxidáveis. Para **alumínio**, usa-se **CA (AC)** pois o semiciclo positivo promove a **limpeza catódica** — remoção da camada de óxido Al₂O₃.
+
+### Efeito da variação do comprimento de arco
+
+> **Aumento de tensão → Aumento do comprimento de arco**
+> **Queda de tensão → Redução do comprimento de arco**
+
+### Tipos de fontes de energia (Power Sources)
+
+| Tipo | Sigla | Característica | Processos típicos |
+|---|---|---|---|
+| **Corrente constante** | CC / CCA (Constant Current) | Mantém corrente; tensão varia | SMAW, GTAW, PAW |
+| **Tensão constante** | CV / CVS (Constant Voltage) | Mantém tensão; corrente varia | GMAW, SAW, FCAW |
+
+**Por que GMAW usa CV (Tensão Constante)?** Autorregulação: se o arame se aproxima da peça, a corrente sobe, funde mais arame e restaura o comprimento de arco automaticamente.
+
+### Efeito Pinch (Pinch Effect)
+
+O efeito pinch é a **constrição magnética da extremidade fundida do arame eletrodo** no GMAW pela força magnética gerada ao redor da corrente. Essa constrição é responsável pelo destacamento da gota metálica (especialmente na transferência spray).
+
+### Sopro magnético (Arc Blow)
+
+Ocorre quando **campos magnéticos parasitas** deflectem o arco, causando instabilidade e respingo excessivo. Mais frequente com corrente contínua (DC) e em geometrias de canto. Soluções: usar CA, mudar posição do cabo-terra, reduzir corrente.`
+  },
+  {
+    id:"smaw", emoji:"🔩", title:"SMAW (111) — Eletrodo Revestido", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`**SMAW** = Shielded Metal Arc Welding = Soldagem com Eletrodo Revestido (também chamado de Eletrodo Manual, Soldagem a Arco Manual, ou "Solda de Varinha").
+
+### Princípio de funcionamento
+
+O arco elétrico é estabelecido entre o **eletrodo revestido consumível** e a peça. O calor do arco funde o núcleo metálico e o revestimento simultaneamente. O revestimento ao se fundir:
+- Gera **gás protetor** (protege a poça de fusão da atmosfera)
+- Forma **escória** (flutua sobre a solda, protegendo durante solidificação)
+- Adiciona **elementos de liga** ao metal de solda
+
+### Tipos de revestimento e suas características
+
+| Tipo | Código AWS | Características | Aplicações |
+|---|---|---|---|
+| **Rutílico** (Rutile) | EXX12 / EXX13 | Arco suave, baixo respingo, boa aparência, fácil de usar | Uso geral, todas posições |
+| **Básico / Baixo hidrogênio** (Basic / Low Hydrogen) | EXX15 / EXX16 / EXX18 | Baixíssimo H₂, alta tenacidade, resistência ao fissuramento | Aços de alta resistência, estruturais, vasos de pressão |
+| **Celulósico** (Cellulosic) | EXX10 / EXX11 | Alta penetração, arco vigoroso, muito H₂, fumaça intensa | **Raiz em tubulações (pipeline)**, vertical descendente (downhill) |
+| **Oxidante** (Oxidizing) | EXX20 | Pouca liga, muita escória | Aços carbono simples em posição plana |
+| **Ácido** (Acid) | EXX22 | Alta taxa de deposição | Aço carbono simples |
+
+### Designação AWS para eletrodos (ex: E 7018)
+
+- **E** = Eletrodo (Electrode)
+- **70** = Resistência à tração mínima (70 ksi ≈ 482 MPa)
+- **1** = Posições de soldagem (1 = todas; 2 = plana + horizontal; 4 = vertical descendente)
+- **8** = Tipo de revestimento e corrente (8 = básico, CC+ ou CA)
+
+### Designação ISO (ex: E 46 3 B 42 H5)
+
+- **E** = Eletrodo revestido
+- **46** = limite de escoamento mínimo do metal depositado (460 MPa, no Sistema A)
+- **3** = Temperatura de impacto (47 J a −30°C)
+- **B** = Básico (Basic)
+- **42** = rendimento/eficiência do eletrodo, tipo de corrente e recuperação metálica
+- **H5** = Teor máximo de hidrogênio difusível (5 ml/100g de metal depositado)
+
+### Parâmetros de processo e seus efeitos
+
+| Parâmetro | Efeito de excesso | Efeito de falta |
+|---|---|---|
+| Corrente (Current) | Mordedura (undercut), queima, respingo | Falta de fusão, inclusão de escória |
+| Comprimento do arco (Arc Length) | Respingo, oxidação, porosidade | Curto-circuito, inclusão de escória |
+| Velocidade (Travel Speed) | Cordão estreito, falta de fusão | Cordão largo, sobreposição, queima |
+
+### Vantagens e Limitações
+
+| ✅ Vantagens | ❌ Limitações |
+|---|---|
+| Equipamento simples e barato | Baixa taxa de deposição |
+| Versátil (todas posições e materiais) | Paradas para troca de eletrodo |
+| Ideal para trabalho a campo | Requer habilidade do soldador |
+| Não sensível ao vento | Gera escória (limpeza entre passes) |`
+  },
+  {
+    id:"gmaw", emoji:"🌀", title:"GMAW / MIG / MAG (131/135) — Transferência Metálica", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`**GMAW** = Gas Metal Arc Welding = Soldagem a Arco com Proteção Gasosa e Eletrodo Metálico Sólido.
+- **MIG** (Metal Inert Gas) = GMAW com **gás inerte** → número ISO **131**
+- **MAG** (Metal Active Gas) = GMAW com **gás ativo** → número ISO **135**
+
+### Como funciona
+
+O arame eletrodo sólido é alimentado continuamente pela tocha, o arco elétrico é estabelecido entre o arame e a peça, e o gás de proteção é injetado ao redor do arco. **Fonte de energia: CV (Tensão Constante / Constant Voltage)** — autorreguladora.
+
+### Os 4 Modos de Transferência Metálica — TEMA MAIS COBRADO
+
+#### 1. Curto-Circuito (Short-Circuit Transfer / Dip Transfer)
+- **Corrente:** Baixa (50–150 A) | **Tensão:** Baixa (15–22 V)
+- **Gás:** Qualquer (CO₂, Ar+CO₂, Ar)
+- **Como ocorre:** O arame toca a poça → curto-circuito → corrente sobe → efeito pinch destaca a gota
+- **Aplicação:** Chapas finas, **todas as posições**, soldagem de raiz
+- **Frequência de curto-circuitos:** 20–200 Hz
+
+#### 2. Globular (Globular Transfer)
+- **Corrente:** Intermediária-baixa | **Tensão:** Intermediária
+- **Gás:** CO₂ puro ou He (não favorece spray)
+- **Como ocorre:** A gota cresce até ter diâmetro **MAIOR que o eletrodo** e cai por gravidade/pinch
+- **Problema:** Respingo excessivo, instável, **só posição plana** e horizontal
+
+#### 3. Pulverização Axial / Spray (Spray Transfer)
+- **Corrente:** Alta, acima da corrente crítica (globular→spray transition current) | **Tensão:** Alta (24–40 V)
+- **Gás:** argônio ou mistura **rica em Ar** (normalmente com baixo CO₂/O₂); CO₂ puro não permite spray axial estável
+- **Como ocorre:** Gota tem diâmetro **MENOR que o eletrodo**, projetada axialmente em alta velocidade
+- **Aplicação:** Chapas médias/grossas, principalmente posição plana (PA) e horizontal (PB); fora de posição exige controle especial/pulsado
+- **Vantagem:** Alta taxa de deposição, arco estável, baixíssimo respingo
+
+#### 4. Pulsado (Pulsed Transfer / GMAW-P)
+- **Corrente:** Alternância entre **Ip** (Peak Current / Corrente de Pico) alta e **Ib** (Background Current / Corrente de Base) baixa
+- **Gás:** Argônio ou mistura rica em Ar
+- **Como ocorre:** Na Ip, uma gota é transferida em modo spray; em Ib, o arco é mantido sem transferência
+- **Aplicação:** pode viabilizar soldagem fora de posição, chapas finas e médias, alumínio e inox, dependendo do procedimento
+- **Vantagem:** Controle preciso do aporte térmico, baixo respingo, versátil
+
+### Tabela Resumo — Transferência Metálica GMAW
+
+| Modo | Corrente | Tensão | Gás | Posições | Gota vs. Arame |
+|---|---|---|---|---|---|
+| Curto-circuito | Baixa | Baixa | Qualquer | **Todas** | Toca a poça |
+| Globular | Média | Média | CO₂ / He | **Só plana** | **Maior** que o arame |
+| Spray | Alta | Alta | **Ar-rico** | Principalmente **plana/horiz.** | **Menor** que o arame |
+| Pulsado | Ip+Ib alternado | — | **Ar-rico** | Fora de posição possível | Spray controlado |
+
+### MIG vs. MAG — a diferença é SÓ o gás
+
+| | MIG (131) | MAG (135) |
+|---|---|---|
+| Gás | Inerte: Ar, He, Ar+He | Ativo: CO₂, Ar+CO₂, Ar+O₂ |
+| Materiais típicos | Alumínio, titânio, inox, cobre | **Aços carbono e baixa liga** |
+| Estabilidade do arco | Alta | Boa (CO₂ puro gera mais respingo) |
+| Custo do gás | Alto (Ar/He) | Baixo (CO₂) |
+
+### Efeito do CO₂, argônio e misturas no GMAW/MAG
+
+| Propriedade | CO₂ puro (C1) | Argônio puro | Mistura Ar+CO₂ / Ar+O₂ |
+|---|---|---|---|
+| Uso típico | MAG em aços carbono | MIG em alumínio e não ferrosos; não é ideal sozinho para aço carbono | MAG industrial em aços carbono/inox |
+| Penetração | **Alta**, perfil mais profundo | Baixa/irregular em aço carbono | Intermediária e controlável |
+| Estabilidade do arco | Menor | Alta em metais não ferrosos | Boa a excelente |
+| Respingo | **Alto** | Baixo em aplicações adequadas | Baixo a médio |
+| Custo | Baixo | Alto | Médio |
+| Transferência spray axial | **Não estável / não aplicável** | Possível em MIG | Possível se a mistura for rica em Ar e com baixo teor oxidante |
+
+### Parâmetros do GMAW
+
+- **WFS** (Wire Feed Speed / Velocidade de Alimentação do Arame): controla a corrente
+- **Tensão (Voltage)**: controla o comprimento do arco e o perfil do cordão
+- **CTWD** (Contact Tip to Work Distance / DBCP — Distância Bico de Contato-Peça): afeta corrente e pré-aquecimento do arame por efeito Joule`
+  },
+  {
+    id:"gtaw", emoji:"🔦", title:"GTAW / TIG (141) — Tungstênio e Gás Inerte", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`**GTAW** = Gas Tungsten Arc Welding = Soldagem TIG (Tungsten Inert Gas).
+
+O arco é estabelecido entre um **eletrodo de tungstênio não-consumível** e a peça. O metal de adição é alimentado manualmente (varetas) ou mecanicamente.
+
+### Por que o tungstênio?
+
+O tungstênio tem o **maior ponto de fusão** de todos os metais (≈ 3.422°C), permitindo que o eletrodo suporte o calor do arco sem se fundir.
+
+### Configurações de polaridade
+
+| Polaridade | Símbolo | Elétrons para | Calor na peça | Penetração | Limpeza catódica | Uso |
+|---|---|---|---|---|---|---|
+| **CC Direta** (DCEN) | CC− / DC− | Peça (+) | 70% | **Alta** | Não | Aços, inox, Ti, Cu |
+| **CC Inversa** (DCEP) | CC+ / DC+ | Eletrodo (+) | 30% | Baixa | **Sim** | Raramente (eletrodo superaquece) |
+| **Corrente Alternada** (CA / AC) | CA | Alterna | Intermediária | Média | **Sim (semiciclo +)** | **Alumínio, magnésio** |
+
+### Por que CA para alumínio?
+
+O alumínio forma uma camada de óxido (**Al₂O₃**) com ponto de fusão ≈ 2.050°C — muito acima do Al puro (≈ 660°C). Essa camada impede a soldagem. O semiciclo positivo da CA promove a **limpeza catódica** (Cathodic Cleaning): íons positivos pesados bombardeiam a superfície e removem o óxido. O semiciclo negativo garante a penetração adequada.
+
+### Tipos de eletrodo de tungstênio (ISO 6848)
+
+| Cor da ponta | Composição | Código ISO | Corrente recomendada |
+|---|---|---|---|
+| **Verde** | Tungstênio puro (W 99,9%) | WP | CA — alumínio e magnésio |
+| **Vermelho** | W + 2% ThO₂ (Tório — radioativo) | WT20 | CC− — aços, inox (em desuso) |
+| **Cinza** | W + 2% CeO₂ (Cério) | WC20 | CC− / CA — universal |
+| **Dourado** | W + 1,5% La₂O₃ (Lantânio) | WL15 | CC− / CA — universal |
+| **Branco** | W + ZrO₂ (Zircônio) | WZ8 | CA — alumínio alta corrente |
+
+### Gases de proteção no GTAW
+
+| Gás | Propriedades | Aplicação |
+|---|---|---|
+| **Argônio (Ar)** | Baixo potencial de ionização, arco estável, boa limpeza catódica | **Universal** — mais usado |
+| **Hélio (He)** | Alta condutividade térmica, arco mais quente, menos limpeza | Maior penetração, metais espessos |
+| **Ar + He** | Combina as propriedades dos dois | Penetração + estabilidade |
+| **Ar + H₂** (2–5%) | H₂ aumenta energia do arco, reduz oxidação | GTAW em aços inoxidáveis (maior velocidade) |
+
+### Funções do gás de proteção no GTAW — questão direta de prova
+
+1. Proteger o **eletrodo de tungstênio** da oxidação e contaminação
+2. Proteger a **poça de fusão** e o metal aquecido da atmosfera
+3. **Iniciar e manter o arco** (ionização do gás)
+4. **Resfriamento** da tocha
+5. **Limpeza catódica** em materiais como alumínio, quando há semiciclo/eletrodo positivo; o gás inerte ajuda a manter o arco e a proteção
+
+### TIG Pulsado (GTAW-P) — técnica, não número ISO 143
+
+O **TIG pulsado** é uma técnica de controle de corrente. **Não confundir:** na ISO 4063 atual, **143** significa TIG com metal de adição tubular, não TIG pulsado.
+
+Corrente alterna entre:
+- **Ip** (Peak Current / Corrente de Pico): funde o material
+- **Ib** (Background Current / Corrente de Base): mantém o arco e reduz o aquecimento médio
+
+**Vantagens:** controle preciso do aporte térmico, menor distorção, chapas finas e maior facilidade em soldagem fora de posição, desde que qualificado no procedimento.
+
+### Purga de raiz (Back Purge / Root Purging)
+
+Em aços inoxidáveis e titânio, o reverso da solda também precisa de proteção gasosa. Usa-se **argônio** para purga. Sem purga → oxidação (queima) do reverso, contaminação por O₂ e N₂.
+
+### Vantagens e Limitações
+
+| ✅ Vantagens | ❌ Limitações |
+|---|---|
+| Máxima qualidade de solda | Baixíssima taxa de deposição |
+| Controle preciso | Alto custo operacional |
+| Todos os metais (aço, Al, Ti, Cu, Ni...) | Requer alta habilidade do soldador |
+| Sem escória | Sensível a contaminação |
+| Todas as posições | Não suporta correntes de ar |`
+  },
+  {
+    id:"energia", emoji:"🔥", title:"Energia de Soldagem e Aporte Térmico", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`Este é um dos temas **mais cobrados com cálculo**. Saber a fórmula, as unidades e o fator de eficiência é obrigatório.
+
+### Energia de Arco (Arc Energy — AE)
+
+> **E = (U × I) / v**
+
+- **E** = Energia de arco (J/mm ou kJ/mm)
+- **U** = Tensão do arco (Volts — V)
+- **I** = Corrente de soldagem (Amperes — A)
+- **v** = Velocidade de soldagem (mm/s)
+
+⚠️ **Atenção às unidades:**
+- Se v em **mm/s** → resultado direto em **J/mm**
+- Se v em **mm/min** → divida por 60 antes: v(mm/s) = v(mm/min) ÷ 60
+- Para converter J/mm → kJ/mm: divida por 1.000
+
+### Exemplo de cálculo — clássico de prova
+
+> U = 23 V | I = 230 A | v = 200 mm/min
+
+v em mm/s = 200 / 60 = 3,33 mm/s
+E = (23 × 230) / 3,33 = 5.290 / 3,33 = **1.587 J/mm = 1,587 kJ/mm**
+
+Ou usando mm/min diretamente:
+E = (23 × 230 × 60) / 200 = 317.400 / 200 = **1.587 J/mm**
+
+### Aporte Térmico Real (Heat Input — HI)
+
+> **Q = η × E**
+
+Onde **η** (eta) = fator de eficiência térmica do processo (sempre ≤ 1). Valores típicos de estudo:
+
+| Processo | η (eficiência térmica) |
+|---|---|
+| **GTAW (TIG)** | **0,60 – 0,65** — menor (calor perde-se para eletrodo e gás) |
+| PAW (Plasma) | 0,60 |
+| SMAW (Eletrodo Revestido) | 0,75 – 0,85 |
+| GMAW / FCAW (MIG/MAG/Tubular) | 0,80 – 0,90 |
+| **SAW (Arco Submerso)** | **0,90 – 1,00** — maior (fluxo isola termicamente) |
+| ESW (Eletroescória) | 1,00 |
+
+### Por que o aporte térmico importa?
+
+- **Aporte alto** → Maior ZTA (Zona Termicamente Afetada / Heat Affected Zone — HAZ), maior crescimento de grão, amolecimento em aços tratados termicamente
+- **Aporte baixo** → Resfriamento rápido, risco de trinca a frio por hidrogênio (HACC — Hydrogen Assisted Cold Cracking), especialmente em aços de maior CE
+
+### Carbono Equivalente (CE / Carbon Equivalent — fórmula IIW)
+
+> CE = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15
+
+| CE | Soldabilidade | Pré-aquecimento |
+|---|---|---|
+| < 0,40 | Boa | Geralmente não necessário, salvo espessura/restrição elevadas |
+| 0,40 – 0,60 | Moderada | Avaliar pré-aquecimento conforme espessura, hidrogênio e restrição |
+| > 0,60 | Difícil | Normalmente requer pré-aquecimento e controle rigoroso; não use o CE isoladamente |
+
+### Temperatura entre passes (Interpass Temperature)
+
+Temperatura da junta/metal de solda na região do passe anterior **imediatamente antes** de iniciar o próximo passe. Controla o aporte térmico acumulado e a microestrutura. Mede-se com termômetro de contato, lápis térmico ou termopar, conforme procedimento e **ISO 13916**.`
+  },
+  {
+    id:"saw", emoji:"⚙️", title:"SAW (121/122/125) — Arco Submerso", priority:"🟡 MÉDIA PRIORIDADE", prioColor:"#F4A340",
+    content:`**SAW** = Submerged Arc Welding = Soldagem a Arco Submerso.
+
+O arco elétrico é estabelecido **sob uma camada de fluxo granular** que o protege completamente. O operador não vê o arco durante a soldagem — este está totalmente submerso.
+
+### Como funciona
+
+1. Fluxo granular é depositado à frente da tocha (ou por bocal)
+2. Arame eletrodo sólido ou tubular é alimentado continuamente
+3. Arco se estabelece **sob o fluxo** — completamente submerso
+4. Fluxo funde → forma escória protetora; fluxo não fundido é recuperado e reutilizado
+
+### Variantes por tipo de eletrodo (ISO 4063)
+
+| Número | Eletrodo |
+|---|---|
+| **121** | Arame sólido (solid wire) |
+| **122** | Fita metálica (strip) — usado em revestimentos (cladding) |
+| **125** | Arame tubular com fluxo (flux-cored wire) |
+
+### Tipos de fluxo SAW
+
+| Tipo | Fabricação | Característica |
+|---|---|---|
+| **Fusível** (Fused Flux) | Fusão a alta temperatura, homogêneo | Alta estabilidade, baixa absorção de umidade |
+| **Aglomerado** (Bonded / Agglomerated Flux) | Aglomerado com ligante | Flexível em composição, mais susceptível a umidade |
+| **Neutro** (Neutral Flux) | Qualquer | Não altera significativamente a composição do metal de solda |
+| **Ativo** (Active / Alloying Flux) | Qualquer | Adiciona elementos de liga (Si, Mn) — afeta propriedades mecânicas |
+
+### Funções do fluxo no SAW
+
+1. **Protege** a poça de fusão e o arco da atmosfera
+2. **Estabiliza** o arco elétrico
+3. **Forma escória** protetora durante solidificação
+4. **Adiciona ou remove** elementos de liga ao metal de solda
+5. **Reduz perdas de calor** (cobertor térmico — daí η ≈ 1,00)
+6. **Permite recuperação** do fluxo não fundido (economia)
+
+### Índice de Basicidade (Basicity Index — BI)
+
+Relaciona óxidos básicos vs. ácidos no fluxo:
+- **BI > 1,5** → fluxo básico → **melhor tenacidade** do metal de solda
+- **BI < 1** → fluxo ácido → melhor aparência, pior tenacidade
+
+### SAW Hotwire (Arame Quente)
+
+O arame de adição é **preaquecido eletricamente** antes de entrar na poça. Resultado:
+- **Maior taxa de deposição** (Deposition Rate) — principal vantagem
+- **Maior velocidade de soldagem**
+- Sem aumento proporcional do aporte térmico na peça
+
+### Limitações críticas
+
+- ❌ **Somente posição plana (PA) e horizontal sobre plano (PB)** — o fluxo granular cai por gravidade
+- ❌ Operador não vê o arco durante a soldagem
+- ❌ Equipamento de grande porte e custo elevado
+
+### Defeitos típicos do SAW
+
+| Defeito | Causa principal |
+|---|---|
+| Porosidade | Fluxo úmido, velocidade alta |
+| Inclusão de escória | Limpeza inadequada entre passes |
+| Falta de fusão nas laterais | Corrente baixa, ângulo incorreto |
+| Fissuramento por H₂ | Fluxo aglomerado úmido |`
+  },
+  {
+    id:"fcaw", emoji:"🧵", title:"FCAW/MCAW (114/136/138) — Arames Tubulares", priority:"🟡 MÉDIA PRIORIDADE", prioColor:"#F4A340",
+    content:`**FCAW** = Flux Cored Arc Welding = soldagem com arame tubular com fluxo interno. Na ISO 4063 atual, o **138** é melhor tratado como **MCAW/MAG-MC** (metal-cored), isto é, arame tubular metálico com gás ativo, e não como “FCAW com gás inerte”.
+
+O arame tubular combina as vantagens do **GMAW** (automação, alimentação contínua) com as do **SMAW** (fluxo interno que protege e aleia o metal de solda).
+
+### Estrutura do arame tubular
+
+O arame é uma **fita metálica enrolada em forma de tubo**, cujo interior é preenchido com **pó de fluxo** contendo desoxidantes, elementos de liga (Si, Mn, Cr, Mo, Ni...), formadores de escória e estabilizadores de arco.
+
+### Variantes (ISO 4063)
+
+| Número | Nome | Proteção externa |
+|---|---|---|
+| **114** | Tubular autoprotegido / FCAW-S | **Nenhuma** — o fluxo interno gera a proteção |
+| **132** | MIG com arame tubular flux-cored | Gás **inerte** externo |
+| **133** | MIG com arame tubular metálico (metal-cored) | Gás **inerte** externo |
+| **136** | MAG com arame tubular flux-cored / FCAW-G | Gás **ativo** externo (CO₂ ou Ar+CO₂) |
+| **138** | MAG com arame tubular metálico / MCAW | Gás **ativo** externo |
+
+### FCAW-S vs. FCAW-G / MCAW
+
+| | FCAW-S (114) — Autoprotegido | FCAW-G (136/138) — Com gás |
+|---|---|---|
+| Gás externo | **Não usa — sem cilindro** | CO₂ / Ar+CO₂ |
+| Uso a campo | **Excelente** | Limitado (vento destrói proteção) |
+| Qualidade | Mais dependente do arame e técnica; mais fumos/escória | Geralmente mais controlável em fabricação |
+| Resistência ao vento | **Alta** | Baixa |
+| Aplicação | Obra, construção estrutural, campo | Indústria, fabricação |
+
+### Designação AWS — Arame Tubular (ex: E 71T-1C)
+
+- **E** = Eletrodo (Electrode)
+- **7** = Resistência à tração (70 ksi)
+- **1** = Todas as posições
+- **T** = Tubular (Tubular)
+- **-1** = Características de desempenho
+- **C** = Gás de proteção CO₂
+
+### Por que o FCAW foi desenvolvido?
+
+O FCAW surgiu para combinar a alta taxa de deposição e a automação do GMAW com a versatilidade e a adição de elementos de liga via fluxo do SMAW. Elimina as paradas para troca de eletrodo do SMAW e permite melhor controle metalúrgico que o GMAW puro.`
+  },
+  {
+    id:"plasma_especiais", emoji:"🌡️", title:"PAW (15x) e Processos Especiais", priority:"🟡 MÉDIA PRIORIDADE", prioColor:"#F4A340",
+    content:`### PAW — Plasma Arc Welding (Soldagem a Plasma) — ISO: 15x
+
+O plasma é um arco elétrico **constricionado** (comprimido) por um bocal de cobre refrigerado a água. A constrição aumenta a densidade de energia e a temperatura do arco.
+
+- **Temperatura do plasma:** 10.000 – 30.000 K (muito maior que GTAW ≈ 6.000–10.000 K)
+
+### Tipos de arco no PAW
+
+| Tipo | Descrição | Uso |
+|---|---|---|
+| **Arco transferido** (Transferred Arc) | Arco vai do eletrodo à peça (peça é o ânodo) | **Soldagem** |
+| **Arco não-transferido** (Non-Transferred Arc) | Arco dentro da tocha; jato de plasma aquece a peça | Revestimento / aspersão |
+
+### Modos de soldagem PAW
+
+- **Modo melt-in** (fusão): semelhante ao TIG, menor potência, sem perfuração
+- **Modo keyhole** (buraco de fechadura): plasma perfura a peça criando um canal; solidifica à medida que avança → **alta penetração em passe único**
+
+### Gases no PAW
+
+- **Gás plasmogênio** (Plasma Gas): dentro da tocha, forma o plasma (Ar, Ar+H₂, Ar+He)
+- **Gás de proteção** (Shielding Gas): externo, protege a poça (Ar, Ar+He)
+
+### ESW — Electroslag Welding (Eletroescória) — ISO 72
+
+Para **grandes espessuras** (tipicamente acima de 25–50 mm) em posição vertical. O arco apenas inicia o processo; depois, a escória condutora funde o metal por efeito Joule (já não é mais processo a arco sustentado — é eletroescória).
+- η ≈ 1,00 | Alta taxa de deposição | ZTA muito larga → necessita PWHT (Post Weld Heat Treatment / Tratamento Térmico Pós-Soldagem)
+
+### EGW — Electrogas Welding (Eletrogás) — ISO 73
+
+Variante do ESW que usa arco elétrico (GMAW ou FCAW) com proteção gasosa, em posição vertical. Sapatas de cobre refrigeradas moldam o cordão.
+
+### LBW — Laser Beam Welding (Soldagem a Laser) — ISO 52 (subtipos 521/522)
+
+- Feixe de laser concentra energia em área mínima → alta velocidade, ZTA estreita
+- Tipos: CO₂ laser, Nd:YAG laser, fibra óptica (fiber laser)
+- Sem contato físico com a peça
+
+### EBW — Electron Beam Welding (Feixe de Elétrons) — ISO 51 / 511
+
+- Feixe de elétrons acelerados em **vácuo**
+- Penetração extrema (até 300 mm em aço)
+- Exige câmara de vácuo → limitação de tamanho da peça
+- ZTA mínima, precisão extrema`
+  },
+  {
+    id:"resistencia", emoji:"⚡", title:"Soldagem por Resistência (2x) e Pressão (4x)", priority:"🟢 BAIXA-MÉDIA PRIORIDADE", prioColor:"#4CAF80",
+    content:`### Soldagem por Resistência — Princípio (Lei de Joule)
+
+> **Q = I² × R × t**
+
+- **Q** = Calor gerado (J)
+- **I** = Corrente (A) — tipicamente muito alta (kA)
+- **R** = Resistência elétrica de contato entre as peças (Ω)
+- **t** = Tempo de passagem da corrente (s)
+
+A fusão ocorre na **interface entre as peças** (zona de maior resistência).
+
+### Processos por Resistência (2x)
+
+| Número | Processo | Sigla | Característica |
+|---|---|---|---|
+| **21** | Soldagem por ponto por resistência | RSW (Resistance Spot Welding) | Dois eletrodos comprimem chapas; a pepita forma-se na interface |
+| **211 / 212** | Ponto indireto / ponto direto | RSW subtipos | Subdivisões da soldagem por ponto, não “costura” |
+| **22** | Soldagem por costura por resistência | RSEW (Resistance Seam Welding) | Eletrodos em roda; costura contínua ou intermitente |
+| **23** | Soldagem por projeção | RPW (Resistance Projection Welding) | Projeções concentram corrente e calor |
+| **24** | Soldagem por faísca | FW (Flash Welding) | Faíscas aquecem as faces; recalque/forjamento final |
+| **25** | Soldagem de topo por resistência / recalque | UW / Resistance Butt Welding | Corrente + pressão, geralmente sem fase intensa de faíscamento |
+| **27** | Soldagem por resistência em alta frequência | HFRW | Tubos e perfis |
+
+### FSW — Friction Stir Welding (Soldagem por Fricção e Mistura) — ISO 43
+
+- Ferramenta rotativa (pino + ombro) é inserida na interface das peças
+- **Atenção à numeração:** **43** = FSW; **431** = Friction Stir Spot Welding (ponto por fricção e mistura)
+- Calor por atrito + mistura mecânica do material plasticizado
+- **Sem fusão, sem metal de adição, sem proteção gasosa**
+- Soldagem em **estado sólido** (Solid-State Welding)
+- Inicialmente para alumínio; hoje: aços, titânio, cobre
+- Vantagens: sem defeitos de solidificação, baixa distorção, ZTA estreita
+
+### Fricção Convencional — FRW (42x)
+
+- Uma peça gira, a outra é estacionária; calor por atrito → plastificação → forjamento
+- Sem zona fundida → estado sólido
+- Limitação: pelo menos uma peça deve ser de revolução (cilíndrica)
+
+### Soldagem Ultrassônica (USW — 41)
+
+- Vibrações ultrassônicas + pressão → soldagem por difusão em estado sólido
+- Aplicação: fios elétricos finos, folhas metálicas, polímeros, microeletrônica
+
+### Soldagem por Explosão (EXW — 441)
+
+- Explosão controlada projeta uma chapa contra a outra
+- Soldagem em estado sólido por impacto
+- Plaqueamento de metais dissimilares: aço + titânio, aço + cobre, aço + alumínio`
+  },
+  {
+    id:"oaw", emoji:"🔥", title:"OAW (311) — Soldagem Oxiacetilênica e Gases", priority:"🟢 BAIXA-MÉDIA PRIORIDADE", prioColor:"#4CAF80",
+    content:`### OAW — Oxy-Acetylene Welding (Soldagem Oxiacetilênica) — ISO 311
+
+Calor gerado pela combustão de **acetileno (C₂H₂)** com **oxigênio (O₂)**. Temperatura da chama: ≈ 3.100°C.
+
+### Tipos de chama — questão clássica
+
+| Tipo | Relação O₂/C₂H₂ | Aspecto visual | Aplicação |
+|---|---|---|---|
+| **Neutra** (Neutral) | 1:1 (estequiométrica) | Cone interno bem definido, sem penuma | Aços carbono, maioria dos metais |
+| **Carburizante / Redutora** (Carburizing) | < 1 (excesso de acetileno) | **Cone secundário luminoso (penuma)** ao redor do cone interno | Aços de alta liga, revestimento duro, ferro fundido |
+| **Oxidante** (Oxidizing) | > 1 (excesso de oxigênio) | Chama curta, azulada, sem penuma | **Cobre e ligas de cobre (latão)** |
+
+**Macete:** Chama com **penuma** = carburizante. Chama para **latão** = oxidante.
+
+### Gases combustíveis alternativos
+
+| Gás | Temperatura (°C) | Observação |
+|---|---|---|
+| **Acetileno (C₂H₂)** | ≈ 3.100 | Maior temperatura e alta velocidade de chama; melhor para soldagem oxicombustível |
+| **Propano (C₃H₈)** | ≈ 2.820 | Mais barato; muito usado para aquecimento e corte, mas não é adequado para soldagem de aço como o acetileno |
+| **GLP (LPG)** | ≈ 2.820 | Mistura propano+butano; muito usado para aquecimento e corte |
+| **Hidrogênio (H₂)** | ≈ 2.660 | Sem carbono na chama; aplicações especiais, inclusive soldagem submarina |
+| **MAPP / MAP-Pro** | ≈ 2.900 (MAPP original) | MAPP original é histórico/menos disponível; MAP-Pro moderno tem desempenho diferente |
+
+### Segurança crítica com acetileno
+
+- Acetileno livre não deve ser usado acima de cerca de **15 psi(g) / 1 bar(g)**; acima disso aumenta o risco de decomposição explosiva (muitas referências arredondam para cerca de 1,5 bar absoluto)
+- Cilindros contêm **massa porosa impregnada com acetona** — o C₂H₂ se dissolve na acetona
+- Máxima retirada: **1/7 da capacidade do cilindro por hora** (evitar arraste de acetona)
+- Armazenar cilindros sempre **em pé**
+
+### Processos derivados
+
+- **OFC** (Oxyfuel Cutting / Corte Oxicombustível) — oxidação do ferro com O₂ puro; aplicável principalmente a aços carbono/baixa liga. Inox e alumínio não são cortados eficientemente pelo oxicorte convencional por formarem óxidos refratários
+- **Flame Straightening** (Endireitamento a chama) — calor localizado para corrigir distorções estruturais`
+  },
+  {
+    id:"gases", emoji:"💨", title:"Gases de Proteção — ISO 14175", priority:"🟡 MÉDIA PRIORIDADE", prioColor:"#F4A340",
+    content:`A norma **ISO 14175** classifica e designa todos os gases e misturas para soldagem.
+
+### Gases Inertes (Inert Gases) — Grupo I
+
+Não reagem com o metal fundido.
+
+| Gás | Propriedades | Aplicação |
+|---|---|---|
+| **Argônio (Ar)** | Baixo potencial de ionização → arco fácil e estável; boa limpeza catódica; densidade > ar (protege bem) | **Universal** — MIG, TIG, PAW, FCAW inox |
+| **Hélio (He)** | Alta condutividade térmica → arco mais quente; maior penetração; mais difícil de ionizar; menos limpeza catódica | Metais não-ferrosos espessos (Al, Cu, Ti); maior penetração |
+
+### Gases Ativos — Grupo C (CO₂) e M (misturas)
+
+Reagem com o metal fundido.
+
+| Gás | Efeito | Aplicação |
+|---|---|---|
+| **CO₂** | Oxidante; maior penetração; arco instável; alto respingo; barato; **impede spray** | MAG (135) aços carbono, FCAW |
+| **O₂** (em misturas, 1–5%) | Melhora estabilidade e molhamento | Misturas MAG (Ar+O₂) |
+| **H₂** (em misturas, 2–5%) | Redutor; aumenta velocidade em inox; risco de fissuração em aços carbono | GTAW inox (Ar+H₂) |
+| **N₂** (em misturas) | Pode ajudar a manter nitrogênio em aços inox duplex/austeníticos; não é “inerte” no sentido estrito | Purga e misturas específicas para inox duplex/austenítico |
+
+### Misturas mais comuns
+
+| Mistura | Designação ISO 14175 | Aplicação típica |
+|---|---|---|
+| Ar + 18–25% CO₂ | M21 | **MAG aços carbono — muito comum na indústria** |
+| Ar + baixo CO₂ ou O₂ | M1x (ex.: M12/M13, conforme composição) | MAG inox e transferência spray com baixo teor oxidante |
+| Ar + CO₂ + O₂ | M2x (ex.: M25 para 6% CO₂ + 4% O₂) | MAG de aços carbono/inox conforme faixa de composição |
+| Ar + He | I3 | MIG/TIG alumínio e cobre; maior energia/penetração |
+| Ar + H₂ (ex.: 2–5%) | R1 | TIG inox austenítico — maior velocidade; não usar indiscriminadamente em aços carbono |
+| CO₂ puro | C1 | MAG aços carbono (barato, mais respingo, sem spray axial estável) |
+
+### Pureza do gás — importância
+
+| Aplicação | Pureza mínima |
+|---|---|
+| GMAW aços carbono | 99,5% (2.5) |
+| GTAW aços inoxidáveis | 99,99% (4.0) |
+| GTAW titânio | 99,999% (5.0) |
+
+Pureza inadequada → porosidade, oxidação, contaminação do eletrodo de tungstênio. Os valores acima são referências práticas; sempre conferir a especificação do gás, certificado e requisito do procedimento.`
+  },
+  {
+    id:"normas", emoji:"📜", title:"Normas Principais — ISO, EN e AWS", priority:"🟡 MÉDIA PRIORIDADE", prioColor:"#F4A340",
+    content:`### Normas que você precisa conhecer pelo assunto
+
+| Norma | Assunto |
+|---|---|
+| **ISO 4063:2023** | Numeração dos processos de soldagem, brasagem/solda branda e corte térmico |
+| **ISO/TR 25901-1 e ISO/TR 25901-3** | Vocabulário/termos de soldagem; substituem a antiga ISO 857-1 em nível internacional |
+| **ISO 857-1 / EN 14610** | Referências antigas que ainda podem aparecer em materiais de prova; verificar o edital/curso |
+| **ISO 5817** | Nível de qualidade para imperfeições em soldas de aço (B, C, D) |
+| **ISO 10042** | Nível de qualidade para imperfeições em soldas de alumínio |
+| **ISO 6520-1** | Classificação das imperfeições geométricas em soldagem |
+| **ISO 14175** | Gases e misturas para soldagem e processos afins |
+| **ISO 6848** | Eletrodos de tungstênio para GTAW (cores, composições) |
+| **ISO 2560** | Eletrodos revestidos para aços de resistência normal |
+| **ISO 14341** | Arames sólidos para GMAW de aços de resistência normal |
+| **ISO 17632** | Arames tubulares para soldagem de aços |
+| **ISO 14171** | Combinações arame-fluxo para SAW de aço carbono |
+| **ISO 15614-1** | Qualificação de procedimentos de soldagem (WPQR) para aços |
+| **ISO 9606-1** | Qualificação de soldadores em aço |
+| **ISO 14731** | Coordenação de soldagem — responsabilidades e tarefas |
+| **ISO 3834** | Requisitos de qualidade para soldagem por fusão |
+| **ISO 13916** | Medição de temperatura de pré-aquecimento e entre passes |
+
+### WPS e PQR — conceitos fundamentais
+
+- **WPS** (Welding Procedure Specification / Especificação de Procedimento de Soldagem): documento que instrui o soldador sobre como soldar — parâmetros, processo, consumível, posição, temperatura, etc.
+- **PQR** (Procedure Qualification Record / Registro de Qualificação de Procedimento): registro dos parâmetros reais usados durante o teste + resultados dos ensaios destrutivos e não-destrutivos
+
+> **WPS é baseado em um PQR/WPQR aprovado quando a norma exige qualificação por ensaio. O PQR/WPQR registra o que foi testado e validado.**
+
+### ISO 5817 — Nível de qualidade (questão frequente)
+
+| Nível | Designação | Rigor |
+|---|---|---|
+| **B** | Mais restrito (Stringent) | Maior exigência — menor tolerância a imperfeições |
+| **C** | Intermediário (Intermediate) | Uso geral |
+| **D** | Menos restrito (Moderate) | Menor exigência — maior tolerância |
+
+**Macete:** B = Best quality (mais rígido); D = Diminished requirements (mais permissivo)
+
+### ISO 6520-1 — Grupos de imperfeições
+
+| Grupo | Tipo | Exemplos |
+|---|---|---|
+| **1** | Fissuras (Cracks) | Longitudinal, transversal, de raiz, de cratera |
+| **2** | Cavidades (Cavities) | Porosidade, sopro (blowhole), rechupe |
+| **3** | Inclusões sólidas | Inclusão de escória, inclusão de tungstênio |
+| **4** | Falta de fusão/penetração | LF (Lack of Fusion), LP (Lack of Penetration) |
+| **5** | Forma incorreta | Mordedura (undercut), sobreposição (overlap) |
+| **6** | Outros | Respingo (spatter), porosidade superficial |`
+  },
+  {
+    id:"errata", emoji:"🛠️", title:"Errata Técnica — Correções importantes", priority:"🔴 ALTA PRIORIDADE", prioColor:"#E05A5A",
+    content:`### Correções que evitam erro de prova
+
+- **138** não é FCAW com gás inerte: na ISO 4063 atual é **MAG com arame tubular metálico (metal-cored) e gás ativo**.
+- **143** não é TIG pulsado: é **TIG com metal de adição tubular**. TIG pulsado é uma técnica de corrente.
+- **FSW** é **43**. O código **431** é **Friction Stir Spot Welding** (soldagem por ponto por fricção e mistura).
+- **ESW** é **72** e **EGW** é **73** na ISO 4063 atual; não 161/171.
+- **LBW** é **52** (ex.: 521/522) e **EBW** é **51/511**; não 751/52x.
+- Em soldagem por resistência, **21** é ponto, **22** é costura, **23** é projeção, **24** é faísca e **25** é topo/recalque. **211/212** são subtipos de ponto.
+- **ISO 857-1** foi substituída internacionalmente pela série **ISO/TR 25901** para vocabulário; pode aparecer em materiais antigos, mas não deve ser tratada como a referência internacional atual.
+
+### Correções conceituais
+
+- **Energia de arco** = energia elétrica por comprimento. **Aporte térmico** = energia de arco multiplicada pela eficiência térmica do processo.
+- **CO₂ puro** no GMAW/MAG não dá spray axial estável; spray exige argônio ou mistura rica em Ar.
+- **Argônio puro** não é boa escolha isolada para MAG em aço carbono: usa-se Ar+CO₂ ou Ar+O₂ para estabilidade e molhamento.
+- **ESW/EGW** são processos verticais; não entram no macete de “só plana”.
+- **Oxicorte** não depende exclusivamente de acetileno: propano/GLP também cortam aço após pré-aquecimento. O que limita inox/alumínio é a formação de óxidos refratários.`
+  },
+  {
+    id:"revisao", emoji:"✅", title:"Revisão Final — Não esqueça antes da prova", priority:"🔴 LEIA ANTES DE DORMIR", prioColor:"#E05A5A",
+    content:`### Checklist — Marque o que você já domina
+
+- [ ] **111** = SMAW (Eletrodo Revestido / Shielded Metal Arc Welding)
+- [ ] **121** = SAW (Arco Submerso / Submerged Arc Welding, arame sólido)
+- [ ] **131** = MIG (GMAW gás inerte / Metal Inert Gas)
+- [ ] **135** = MAG (GMAW gás ativo / Metal Active Gas)
+- [ ] **136** = MAG com arame tubular flux-cored e gás ativo (FCAW-G)
+- [ ] **141** = TIG/GTAW com metal de adição sólido; **142** = TIG autógeno
+- [ ] **114** = arame tubular autoprotegido / FCAW-S
+- [ ] **311** = OAW (Oxiacetilênica / Oxy-Acetylene Welding)
+- [ ] **21** = RSW (Pontos por Resistência); **211/212** = subtipos indireto/direto
+- [ ] **43** = FSW (Fricção e Mistura); **431** = ponto por fricção e mistura
+- [ ] Curto-circuito: baixa corrente, todas posições, qualquer gás, arame TOCA a poça
+- [ ] Globular: CO₂/He, gota **MAIOR** que o arame, só posição plana, respingo alto
+- [ ] Spray: alta corrente, gás **Ar-rico (>80% Ar)**, gota **MENOR** que o arame, só plana/horizontal
+- [ ] Pulsado: Ip+Ib alternados, gás Ar-rico, facilita soldagem fora de posição conforme procedimento
+- [ ] MIG vs. MAG = diferença é APENAS o gás de proteção
+- [ ] Fórmula: **E = (U × I) / v** (J/mm); v em mm/s
+- [ ] TIG (η = 0,60) tem a menor eficiência; SAW (η ≈ 1,00) tem a maior
+- [ ] TIG em aços/inox: **DCEN (CC−)**, argônio
+- [ ] TIG em alumínio: **CA (AC)** por causa da limpeza catódica do Al₂O₃
+- [ ] Eletrodo de tungstênio verde (WP) = CA = alumínio
+- [ ] Eletrodo celulósico (EXX10) = pipeline, raiz, vertical descendente
+- [ ] Eletrodo básico (EXX18) = baixo H₂, alta tenacidade, alta resistência
+- [ ] Fonte CC (Corrente Constante) = SMAW, GTAW
+- [ ] Fonte CV (Tensão Constante) = típica para GMAW/FCAW; SAW pode usar CV ou CC conforme aplicação
+- [ ] SAW: só posição plana; hotwire = maior taxa de deposição; fluxo úmido = porosidade
+- [ ] ISO/TR 25901 substitui internacionalmente a ISO 857-1; EN 14610/ISO 857-1 pode aparecer em material antigo
+- [ ] ISO 5817: B = mais rígido, D = mais permissivo
+- [ ] FCAW-S (114): sem gás externo, resiste ao vento, ideal para campo
+- [ ] CE (IIW) = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15; CE > 0,60 → normalmente exige pré-aquecimento e controle rigoroso
+
+---
+
+### Questões rápidas de fixação
+
+**Q: Qual processo usa eletrodo não-consumível?**
+→ GTAW (TIG) = 141; PAW = 15x
+
+**Q: Qual gás IMPEDE a transferência por spray no GMAW?**
+→ CO₂ puro — impede completamente. Spray só com Ar ou mistura >80% Ar.
+
+**Q: Em qual norma é definido "soldagem de metais"?**
+→ ISO/TR 25901; ISO 857-1 / EN 14610 podem aparecer como referências antigas
+
+**Q: Por que o TIG usa CA para alumínio?**
+→ Limpeza catódica: o semiciclo positivo remove a camada de óxido Al₂O₃ (ponto de fusão ≈ 2.050°C)
+
+**Q: Qual a principal vantagem do SAW Hotwire?**
+→ Maior taxa de deposição (e maior velocidade de soldagem) sem aumento proporcional do aporte térmico
+
+**Q: O que é o efeito pinch (Pinch Effect) no GMAW?**
+→ Constrição magnética da gota de metal líquido no final do arame, forçando seu destacamento em direção à poça
+
+**Q: Quais processos usam fonte de tensão constante (CV)?**
+→ GMAW (MIG/MAG) e FCAW; SAW frequentemente CV, mas pode ser CC conforme equipamento/procedimento
+
+**Q: Qual a diferença entre soldagem mecanizada e automática?**
+→ Mecanizada: movimento mecânico, operador supervisiona e pode ajustar. Automática: sem intervenção do operador durante a soldagem.
+
+**Q: O que é soldagem autógena?**
+→ Soldagem sem metal de adição (ex.: GTAW/TIG-142, PAW sem adição)
+
+**Q: Por que o FCAW-S é preferido em trabalho a campo?**
+→ Não usa gás externo, elimina o cilindro, resiste ao vento
+
+---
+
+### Macete final
+
+| Se a questão falar em... | Pense em... |
+|---|---|
+| Eletrodo celulósico | Pipeline, raiz, EXX10, vertical descendente |
+| Limpeza catódica | CA no TIG para alumínio, remoção do Al₂O₃ |
+| Gás inerte ou Ar-rico | TIG/MIG e spray transfer; no MAG spray usa-se mistura rica em Ar com baixo teor oxidante |
+| Alta taxa de deposição | SAW, FCAW/MCAW, Hotwire |
+| Todas as posições | SMAW, GTAW, FCAW-S, GMAW pulsado, curto-circuito |
+| Posição plana/horizontal | SAW e spray GMAW convencional |
+| Vertical obrigatória/típica | ESW (72) e EGW (73) |
+| Sem metal de adição | FSW, processos de pressão/estado sólido, TIG autógeno (142) |
+| Efeito Joule | RSW (Resistência), Hotwire SAW |
+| Fonte CC (Corrente Constante) | SMAW, GTAW |
+| Fonte CV (Tensão Constante) | GMAW/FCAW; SAW pode usar CV ou CC |
+| η mais alto | SAW (≈ 1,00) |
+| η mais baixo | TIG (≈ 0,60) |`
+  }
+];
+
+// ── render engine ──────────────────────────────────────────────────────────────
+let currentIndex = 0;
+
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function inlineFmt(raw){
+  // escape first, then apply bold and code
+  let s = escHtml(raw);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="hl">$1</strong>');
+  s = s.replace(/`(.+?)`/g, '<code class="hl">$1</code>');
+  return s;
+}
+
+function parseTable(rows){
+  const cols = rows[0].split('|').filter((_,i,a)=>i>0&&i<a.length-1).map(c=>c.trim());
+  const body = rows.slice(2);
+  let h = cols.map(c=>`<th>${inlineFmt(c)}</th>`).join('');
+  let b = body.map((r,ri)=>{
+    const cells = r.split('|').filter((_,i,a)=>i>0&&i<a.length-1).map(c=>c.trim());
+    return `<tr>${cells.map(c=>`<td>${inlineFmt(c)}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table><thead><tr>${h}</tr></thead><tbody>${b}</tbody></table></div>`;
+}
+
+
+function safeGet(key){ try { return localStorage.getItem(key); } catch(e) { return null; } }
+function safeSet(key, value){ try { localStorage.setItem(key, value); } catch(e) {} }
+function toggleCheck(id, checked){
+  safeSet('iwe-' + id, checked ? '1' : '0');
+  const el = document.getElementById(id);
+  if(el && el.nextElementSibling){
+    el.nextElementSibling.className = 'check-text' + (checked ? ' done' : '');
+  }
+}
+
+function renderContent(md){
+  const lines = md.split('\n');
+  let html = '';
+  let tableBuf = [];
+  let inTable = false;
+
+  function flushTable(){
+    if(!tableBuf.length) return;
+    html += parseTable(tableBuf);
+    tableBuf=[]; inTable=false;
+  }
+
+  for(let i=0;i<lines.length;i++){
+    const line = lines[i];
+    if(line.trim().startsWith('|')){
+      inTable=true; tableBuf.push(line); continue;
+    } else if(inTable){ flushTable(); }
+
+    if(line.startsWith('## ')){
+      html+=`<div class="c-h2">${inlineFmt(line.slice(3))}</div>`;
+    } else if(line.startsWith('### ')){
+      html+=`<div class="c-h3">${inlineFmt(line.slice(4))}</div>`;
+    } else if(line.startsWith('#### ')){
+      html+=`<div class="c-h4">${inlineFmt(line.slice(5))}</div>`;
+    } else if(line.startsWith('- [ ] ')){
+      const id='chk-'+sections[currentIndex].id+'-'+i;
+      const checked = safeGet('iwe-'+id) === '1';
+      html+=`<label class="check-label" for="${id}"><input type="checkbox" id="${id}" ${checked?'checked':''} onchange="toggleCheck('${id}', this.checked)"><span class="check-text${checked?' done':''}">${inlineFmt(line.slice(6))}</span></label>`;
+    } else if(line.startsWith('- ')){
+      html+=`<div class="c-li"><span class="c-li-bullet">▸</span><span class="c-li-text">${inlineFmt(line.slice(2))}</span></div>`;
+    } else if(/^\d+\. /.test(line)){
+      const num=line.match(/^(\d+)\./)[1];
+      html+=`<div class="c-li"><span class="c-li-num">${num}.</span><span class="c-li-text">${inlineFmt(line.replace(/^\d+\. /,''))}</span></div>`;
+    } else if(line.startsWith('> ')){
+      html+=`<div class="c-blockquote">${inlineFmt(line.slice(2))}</div>`;
+    } else if(line.startsWith('---')){
+      html+=`<hr class="c-hr">`;
+    } else if(line.trim()===''){
+      html+=`<div class="c-gap"></div>`;
+    } else {
+      html+=`<p class="c-p">${inlineFmt(line)}</p>`;
+    }
+  }
+  if(inTable) flushTable();
+  return html;
+}
+
+function priorityColor(p){
+  if(p.includes('ALTA')||p.includes('DORMIR')) return '#E05A5A';
+  if(p.includes('MÉDIA')) return '#F4A340';
+  return '#4CAF80';
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = sections.map((s,i)=>`
+    <button class="nav-btn${i===0?' active':''}" id="nav-${s.id}" onclick="goTo(${i})">
+      <span class="nav-emoji">${s.emoji}</span>
+      <div>
+        <div class="nav-title">${s.title}</div>
+        <div class="nav-prio" style="color:${s.prioColor}">${s.priority.replace(/^[🔴🟡🟢] /,'')}</div>
+      </div>
+    </button>`).join('');
+}
+
+function goTo(idx){
+  currentIndex = Math.max(0, Math.min(sections.length-1, idx));
+  const s = sections[currentIndex];
+  // update sidebar
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+s.id).classList.add('active');
+  // update content
+  document.getElementById('section-emoji').textContent = s.emoji;
+  document.getElementById('section-title').textContent = s.title;
+  const prio = document.getElementById('section-prio');
+  prio.textContent = s.priority;
+  prio.style.color = s.prioColor;
+  document.getElementById('section-body').innerHTML = renderContent(s.content);
+  safeSet('iwe-current-section', s.id);
+  if(location.hash !== '#'+s.id){ history.replaceState(null, '', '#'+s.id); }
+  // update nav buttons
+  document.getElementById('btn-prev').style.visibility = currentIndex>0?'visible':'hidden';
+  document.getElementById('btn-next').style.visibility = currentIndex<sections.length-1?'visible':'hidden';
+  // scroll to top
+  document.getElementById('main').scrollTop = 0;
+  // scroll sidebar item into view
+  document.getElementById('nav-'+s.id).scrollIntoView({block:'nearest', inline:'nearest'});
+}
+
+function navigate(dir){ goTo(currentIndex+dir); }
+
+// init
+buildSidebar();
+const initialHash = (location.hash || '').replace('#','');
+const savedSection = safeGet('iwe-current-section');
+const initialIndex = sections.findIndex(s => s.id === initialHash) >= 0
+  ? sections.findIndex(s => s.id === initialHash)
+  : (sections.findIndex(s => s.id === savedSection) >= 0 ? sections.findIndex(s => s.id === savedSection) : 0);
+goTo(initialIndex);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

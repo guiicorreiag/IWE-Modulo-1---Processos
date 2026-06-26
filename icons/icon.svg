@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#E8611A"/>
+  <rect x="62" y="62" width="388" height="388" rx="56" fill="#1A1A1A"/>
+  <text x="256" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="150" font-weight="800" fill="#F4A340">IWE</text>
+  <text x="256" y="318" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="700" fill="#E8E8E8">Processos</text>
+</svg>
